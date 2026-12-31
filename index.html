@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Bundle Scope · Build comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px 5vw 64px;max-width:1130px;color:#192d2b;background:#f4f4ed;font:16px/1.5 system-ui}
+nav,header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{padding-bottom:20px;border-bottom:1px solid #bdc7bc;font-size:14px}nav b{font-size:19px;letter-spacing:-.8px}a{color:inherit}
+button,input{font:inherit;border:1px solid #b7c2b8;background:none;color:inherit;border-radius:24px;padding:9px 18px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:#172b27}#choose{background:#19332e;color:white;border:none}
+h1{font:normal clamp(38px,6vw,72px) Georgia;letter-spacing:-.06em;margin:36px 0 20px}
+h2{margin:0;font-size:22px;letter-spacing:-.8px}
+article{background:#19332e;color:#fff;border-radius:24px;padding:clamp(20px,4vw,44px);margin:16px 0 32px}
+#delta{font:500 clamp(34px,6.2vw,74px) system-ui;letter-spacing:-.055em;color:#daf7a6}
+small,output,.amount,td{font:14px/1.5 ui-monospace,monospace}
+#bars{margin-top:32px}.bar{display:grid;align-items:center;grid-template-columns:90px 1fr 94px;gap:6px;margin:9px 0}
+.track{border-radius:6px;background:#ffffff12;overflow:hidden;position:relative;height:13px}
+.track:after{content:"";position:absolute;left:50%;width:1px;background:white;height:100%;top:0}
+i{position:absolute;height:100%;border-radius:3px}.amount,td:last-child,th:last-child{text-align:right}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0}th,td{padding:13px 0;text-align:left;border-bottom:1px solid #c7d0c4;overflow-wrap:anywhere}
+th:nth-child(2){width:24%}th:last-child{width:23%}footer{color:#52655e;font-size:14px}#issue{color:#943a18}
+@media(max-width:530px){body{padding-top:18px}td,small,.amount{font-size:12px}button{padding:8px 12px}th{font-size:13px}.bar{grid-template-columns:73px 1fr 70px;font-size:14px}}
+</style>
+<nav><b>◧　Bundle Scope</b><a href="https://github.com/Pickle233333/bundle-scope">View source ↗</a></nav>
+<header><h1>Build comparison</h1><div><button id="demo">Example</button> <button id="choose">Open JSON</button><input type="file" accept=".json" hidden id="file"></div></header>
+<div id="issue" role="alert"></div>
+<article><div class="row"><small id="label"></small><output id="budget"></output></div>
+<div id="delta"></div><div id="totals"></div><div id="bars"></div></article>
+<div class="row"><h2 id="title"></h2><input type="search" id="filter" placeholder="Filter by path" aria-label="Filter by path"></div>
+<table><thead><tr><th>File</th><th>Change</th><th>Δ bytes</th></tr></thead><tbody></tbody></table>
+<footer><span>Reports stay in this browser.</span><button id="more">Show more</button><a href="https://pickle233333.github.io/Pickle233333/">Pickle / Work ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id),num=n=>n.toLocaleString('en-US'),signed=n=>(n>0?'+':'')+num(n)
+const demo={
+  "after": 52628,
+  "before": 15688,
+  "changes": [
+    {
+      "packed": 32768,
+      "path": "Payload/Demo.app/voice.mp3",
+      "raw": 32768,
+      "status": "added"
+    },
+    {
+      "packed": 8192,
+      "path": "Payload/Demo.app/lesson.db",
+      "raw": 8192,
+      "status": "changed"
+    },
+    {
+      "packed": -3000,
+      "path": "Payload/Demo.app/old.ttf",
+      "raw": -3000,
+      "status": "removed"
+    },
+    {
+      "packed": -1024,
+      "path": "Payload/Demo.app/logo.png",
+      "raw": -1024,
+      "status": "changed"
+    }
+  ],
+  "groups": {
+    "audio": 32768,
+    "container": 4,
+    "data": 8192,
+    "fonts": -3000,
+    "images": -1024
+  },
+  "growth": 36940,
+  "schema": 1,
+  "violations": []
+}
+
+let rows=[],limit=50
+function el(parent,tag,text,cls=''){
+ const x=document.createElement(tag)
+ x.textContent=text;x.className=cls;parent.append(x);return x
+}
+function files(){
+ const list=rows.filter(x=>x.path.toLowerCase().includes($('filter').value.toLowerCase()))
+ const table=document.querySelector('tbody')
+ table.replaceChildren();$('title').textContent=num(list.length)+' file changes'
+ for(const x of list.slice(0,limit)){
+  const row=el(table,'tr','')
+  for(const v of [x.path,x.status,signed(x.packed)])el(row,'td',v)
+ }
+ $('more').hidden=list.length<=limit
+}
+function show(r,name){
+ const values=Object.entries(r.groups),int=Number.isSafeInteger
+ if(r.schema!==1||![r.before,r.after,r.growth].every(int)||r.after-r.before!==r.growth||
+    values.length>32||!values.every(x=>int(x[1]))||values.reduce((s,x)=>s+x[1],0)!==r.growth||
+    !Array.isArray(r.violations)||!Array.isArray(r.changes)||!r.changes.every(x=>typeof x.path==='string'&&typeof x.status==='string'&&int(x.packed)))throw Error()
+ $('label').textContent=name;$('delta').textContent=signed(r.growth)+' B'
+ $('totals').textContent=num(r.before)+' → '+num(r.after)+' bytes'
+ $('budget').textContent=r.violations.length?'Over budget':''
+ $('bars').replaceChildren()
+ const max=Math.max(1,...values.map(x=>Math.abs(x[1])))
+ for(const [k,n] of values.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))){
+  const b=el($('bars'),'div','','bar')
+  el(b,'span',k)
+  const bar=el(el(b,'div','','track'),'i','')
+  bar.style.width=Math.abs(n)/max*50+'%';bar.style[n>=0?'left':'right']='50%';bar.style.background=n>=0?'#d7f5a5':'#ffb681'
+  el(b,'span',signed(n),'amount')
+ }
+ rows=r.changes;limit=50;$('issue').textContent='';$('filter').value='';files()
+}
+$('demo').onclick=()=>show(demo,'EXAMPLE  /  Demo.ipa')
+$('choose').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ try{if(file.size>16777216)throw Error();show(JSON.parse(await file.text()),file.name)}
+ catch{$('issue').textContent='Choose a Bundle Scope v1 JSON report up to 16 MiB. The previous report is still shown.'}
+ e.target.value=''
+}
+$('filter').oninput=()=>{limit=50;files()}
+$('more').onclick=()=>{limit+=50;files()}
+$('demo').click()
+</script></html>

@@ -1,0 +1,40 @@
+{
+  "after": 52628,
+  "before": 15688,
+  "changes": [
+    {
+      "packed": 32768,
+      "path": "Payload/Demo.app/voice.mp3",
+      "raw": 32768,
+      "status": "added"
+    },
+    {
+      "packed": 8192,
+      "path": "Payload/Demo.app/lesson.db",
+      "raw": 8192,
+      "status": "changed"
+    },
+    {
+      "packed": -3000,
+      "path": "Payload/Demo.app/old.ttf",
+      "raw": -3000,
+      "status": "removed"
+    },
+    {
+      "packed": -1024,
+      "path": "Payload/Demo.app/logo.png",
+      "raw": -1024,
+      "status": "changed"
+    }
+  ],
+  "groups": {
+    "audio": 32768,
+    "container": 4,
+    "data": 8192,
+    "fonts": -3000,
+    "images": -1024
+  },
+  "growth": 36940,
+  "schema": 1,
+  "violations": []
+}
